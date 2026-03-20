@@ -7,7 +7,8 @@
  *
  * This script uses `wrangler d1 execute` to insert data into the remote D1 database.
  */
-import { readFileSync, execSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { resolve } from "node:path";
 
 const CSV_PATH = resolve(

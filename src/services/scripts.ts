@@ -1,4 +1,5 @@
 import bigrequest from "bigrequest";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import type { Store } from "../db";
 import { updateScriptUuids } from "../db";
@@ -10,12 +11,12 @@ interface ScriptResponse {
 function buildSettingsScriptHtml(store: Store): string {
   const settings = {
     hash: store.hash,
-    requirePoNumber: !!store.require_po_number,
-    enablePoFileUpload: !!store.enable_po_file_upload,
-    requirePoFile: !!store.require_po_file,
-    poFormMessage: store.po_form_message,
-    defaultOrderStatusId: store.default_order_status_id,
-    paymentMethodOverrideSelector: store.payment_method_override_selector,
+    requirePoNumber: !!store.requirePoNumber,
+    enablePoFileUpload: !!store.enablePoFileUpload,
+    requirePoFile: !!store.requirePoFile,
+    poFormMessage: store.poFormMessage,
+    defaultOrderStatusId: store.defaultOrderStatusId,
+    paymentMethodOverrideSelector: store.paymentMethodOverrideSelector,
   };
 
   return `<script>var fortressPoStoreSettings = ${JSON.stringify(settings, null, 2)};</script>`;
@@ -98,13 +99,13 @@ function buildConfirmScriptHtml(appUrl: string): string {
 }
 
 export async function installScripts(
-  db: D1Database,
+  db: DrizzleD1Database,
   store: Store,
   appUrl: string
 ): Promise<void> {
   const client = bigrequest.rest({
     storeHash: store.hash,
-    accessToken: store.access_token,
+    accessToken: store.accessToken,
   });
 
   const settingsRes = (await (client.v3 as any).POST("/content/scripts", {
@@ -156,21 +157,21 @@ export async function installScripts(
   })) as ScriptResponse;
 
   await updateScriptUuids(db, store.hash, {
-    settings_script_uuid: settingsRes.data.uuid,
-    checkout_script_uuid: checkoutRes.data.uuid,
-    confirm_script_uuid: confirmRes.data.uuid,
+    settingsScriptUuid: settingsRes.data.uuid,
+    checkoutScriptUuid: checkoutRes.data.uuid,
+    confirmScriptUuid: confirmRes.data.uuid,
   });
 }
 
 export async function updateSettingsScript(store: Store): Promise<void> {
-  if (!store.settings_script_uuid) return;
+  if (!store.settingsScriptUuid) return;
 
   const client = bigrequest.rest({
     storeHash: store.hash,
-    accessToken: store.access_token,
+    accessToken: store.accessToken,
   });
 
-  await (client.v3 as any).PUT(`/content/scripts/${store.settings_script_uuid}`, {
+  await (client.v3 as any).PUT(`/content/scripts/${store.settingsScriptUuid}`, {
     body: {
       html: buildSettingsScriptHtml(store),
     },
@@ -178,18 +179,18 @@ export async function updateSettingsScript(store: Store): Promise<void> {
 }
 
 export async function removeScripts(
-  db: D1Database,
+  db: DrizzleD1Database,
   store: Store
 ): Promise<void> {
   const client = bigrequest.rest({
     storeHash: store.hash,
-    accessToken: store.access_token,
+    accessToken: store.accessToken,
   });
 
   const uuids = [
-    store.settings_script_uuid,
-    store.checkout_script_uuid,
-    store.confirm_script_uuid,
+    store.settingsScriptUuid,
+    store.checkoutScriptUuid,
+    store.confirmScriptUuid,
   ].filter(Boolean) as string[];
 
   for (const uuid of uuids) {
@@ -201,21 +202,21 @@ export async function removeScripts(
   }
 
   await updateScriptUuids(db, store.hash, {
-    settings_script_uuid: "",
-    checkout_script_uuid: "",
-    confirm_script_uuid: "",
+    settingsScriptUuid: "",
+    checkoutScriptUuid: "",
+    confirmScriptUuid: "",
   });
 }
 
 export async function ensureScriptsInstalled(
-  db: D1Database,
+  db: DrizzleD1Database,
   store: Store,
   appUrl: string
 ): Promise<void> {
   if (
-    !store.settings_script_uuid ||
-    !store.checkout_script_uuid ||
-    !store.confirm_script_uuid
+    !store.settingsScriptUuid ||
+    !store.checkoutScriptUuid ||
+    !store.confirmScriptUuid
   ) {
     await installScripts(db, store, appUrl);
   }

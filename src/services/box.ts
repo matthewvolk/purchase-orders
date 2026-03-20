@@ -1,3 +1,5 @@
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+
 import type { Store } from "../db";
 import { updateBoxTokens } from "../db";
 
@@ -12,21 +14,21 @@ interface BoxUploadResponse {
 }
 
 export async function refreshBoxTokenIfNeeded(
-  db: D1Database,
+  db: DrizzleD1Database,
   store: Store,
   boxClientId: string,
   boxClientSecret: string
 ): Promise<string> {
-  if (!store.box_access_token || !store.box_refresh_token) {
+  if (!store.boxAccessToken || !store.boxRefreshToken) {
     throw new Error("Box tokens not configured for store " + store.hash);
   }
 
-  const acquiredAt = parseInt(store.box_acquired_at_ms || "0");
-  const ttl = store.box_access_token_ttl_ms || 0;
+  const acquiredAt = parseInt(store.boxAcquiredAtMs || "0");
+  const ttl = store.boxAccessTokenTtlMs || 0;
   const now = Date.now();
 
   if (acquiredAt + ttl > now) {
-    return store.box_access_token;
+    return store.boxAccessToken;
   }
 
   const res = await fetch("https://api.box.com/oauth2/token", {
@@ -34,7 +36,7 @@ export async function refreshBoxTokenIfNeeded(
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "refresh_token",
-      refresh_token: store.box_refresh_token,
+      refresh_token: store.boxRefreshToken,
       client_id: boxClientId,
       client_secret: boxClientSecret,
     }),
@@ -48,10 +50,10 @@ export async function refreshBoxTokenIfNeeded(
   const data = (await res.json()) as BoxTokenResponse;
 
   await updateBoxTokens(db, store.hash, {
-    box_access_token: data.access_token,
-    box_refresh_token: data.refresh_token,
-    box_access_token_ttl_ms: data.expires_in * 1000,
-    box_acquired_at_ms: now.toString(),
+    boxAccessToken: data.access_token,
+    boxRefreshToken: data.refresh_token,
+    boxAccessTokenTtlMs: data.expires_in * 1000,
+    boxAcquiredAtMs: now.toString(),
   });
 
   return data.access_token;

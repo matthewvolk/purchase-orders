@@ -1,7 +1,7 @@
 import bigrequest from "bigrequest";
 import { Hono } from "hono";
 
-import { getStoreByHash } from "../db";
+import { createDb, getStoreByHash } from "../db";
 import type { Env } from "../env";
 import { refreshBoxTokenIfNeeded, uploadFileToBox } from "../services/box";
 
@@ -10,6 +10,7 @@ const app = new Hono<{ Bindings: Env }>();
 // POST /checkout — Process Purchase Order
 app.post("/", async (c) => {
   const env = c.env;
+  const db = createDb(env.DB);
   const formData = await c.req.formData();
 
   const orderId = formData.get("orderId") as string | null;
@@ -21,7 +22,7 @@ app.post("/", async (c) => {
     return c.json({ error: "Missing orderId or storeHash" }, 400);
   }
 
-  const store = await getStoreByHash(env.DB, storeHash);
+  const store = await getStoreByHash(db, storeHash);
   if (!store) {
     return c.json({ error: "Store not found" }, 404);
   }
@@ -35,13 +36,13 @@ app.post("/", async (c) => {
   if (
     poFile &&
     poFile.size > 0 &&
-    store.enable_po_file_upload &&
-    store.box_access_token &&
-    store.box_folder_id
+    store.enablePoFileUpload &&
+    store.boxAccessToken &&
+    store.boxFolderId
   ) {
     try {
       const accessToken = await refreshBoxTokenIfNeeded(
-        env.DB,
+        db,
         store,
         env.BOX_CLIENT_ID,
         env.BOX_CLIENT_SECRET
@@ -50,7 +51,7 @@ app.post("/", async (c) => {
       const boxFileName = `BIGCOM_ORDER_${orderId}_${poFile.name}`;
       const fileId = await uploadFileToBox(
         accessToken,
-        store.box_folder_id,
+        store.boxFolderId,
         boxFileName,
         poFile
       );
@@ -68,13 +69,13 @@ app.post("/", async (c) => {
   // Update BigCommerce order
   const client = bigrequest.rest({
     storeHash: store.hash,
-    accessToken: store.access_token,
+    accessToken: store.accessToken,
   });
 
   await (client.v2 as any).PUT(`/orders/${orderId}`, {
     body: {
       staff_notes: staffNotes,
-      status_id: store.default_order_status_id,
+      status_id: store.defaultOrderStatusId,
     },
   });
 

@@ -22,18 +22,18 @@ export function renderSettingsPage(data: SettingsPageData): string {
   const orderStatusOptions = orderStatuses
     .map(
       (s) =>
-        `<option value="${s.id}"${s.id === store.default_order_status_id ? " selected" : ""}>${s.custom_label || s.name}</option>`
+        `<option value="${s.id}"${s.id === store.defaultOrderStatusId ? " selected" : ""}>${s.custom_label || s.name}</option>`
     )
     .join("\n");
 
   const paymentMethodOptions = paymentMethods
     .map(
       (code) =>
-        `<option value="radio-${code}"${"radio-" + code === store.payment_method_override_selector ? " selected" : ""}>radio-${code}</option>`
+        `<option value="radio-${code}"${"radio-" + code === store.paymentMethodOverrideSelector ? " selected" : ""}>radio-${code}</option>`
     )
     .join("\n");
 
-  const boxConnectedStatus = store.box_access_token
+  const boxConnectedStatus = store.boxAccessToken
     ? '<span style="color: green; font-weight: bold;">Connected</span>'
     : '<span style="color: #888;">Not connected</span>';
 
@@ -77,23 +77,23 @@ export function renderSettingsPage(data: SettingsPageData): string {
       <h2 style="margin-top: 0;">Form Settings</h2>
 
       <div class="checkbox-row">
-        <input type="checkbox" id="enable_po_file_upload" name="enable_po_file_upload" ${store.enable_po_file_upload ? "checked" : ""} />
+        <input type="checkbox" id="enable_po_file_upload" name="enable_po_file_upload" ${store.enablePoFileUpload ? "checked" : ""} />
         <label for="enable_po_file_upload" style="margin: 0; font-weight: normal;">Enable PO File Upload</label>
       </div>
 
       <div class="checkbox-row">
-        <input type="checkbox" id="require_po_number" name="require_po_number" ${store.require_po_number ? "checked" : ""} />
+        <input type="checkbox" id="require_po_number" name="require_po_number" ${store.requirePoNumber ? "checked" : ""} />
         <label for="require_po_number" style="margin: 0; font-weight: normal;">Require PO Number</label>
       </div>
 
       <div class="checkbox-row">
-        <input type="checkbox" id="require_po_file" name="require_po_file" ${store.require_po_file ? "checked" : ""} ${!store.enable_po_file_upload ? "disabled" : ""} />
+        <input type="checkbox" id="require_po_file" name="require_po_file" ${store.requirePoFile ? "checked" : ""} ${!store.enablePoFileUpload ? "disabled" : ""} />
         <label for="require_po_file" style="margin: 0; font-weight: normal;">Require PO File</label>
       </div>
 
       <label>
         <span>PO Form Message</span>
-        <textarea name="po_form_message">${escapeHtml(store.po_form_message)}</textarea>
+        <textarea name="po_form_message">${escapeHtml(store.poFormMessage)}</textarea>
       </label>
     </div>
 
@@ -121,7 +121,7 @@ export function renderSettingsPage(data: SettingsPageData): string {
       <a href="${boxOAuthUrl}" class="btn-secondary" style="margin-bottom: 14px;">Connect Box.com</a>
       <label style="margin-top: 14px;">
         <span>Box Folder ID</span>
-        <input type="text" name="box_folder_id" value="${escapeHtml(store.box_folder_id || "")}" />
+        <input type="text" name="box_folder_id" value="${escapeHtml(store.boxFolderId || "")}" />
       </label>
     </div>
 

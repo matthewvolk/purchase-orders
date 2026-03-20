@@ -4,39 +4,40 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
-import { refreshBoxTokenIfNeeded, uploadFileToBox } from "../services/box";
-import type { Store } from "../db";
+// Mock the db module so updateBoxTokens doesn't hit a real Drizzle instance
+vi.mock("../db", () => ({
+  updateBoxTokens: vi.fn().mockResolvedValue(undefined),
+}));
 
-const mockDb = {
-  prepare: vi.fn().mockReturnThis(),
-  bind: vi.fn().mockReturnThis(),
-  run: vi.fn().mockResolvedValue({}),
-  first: vi.fn(),
-} as unknown as D1Database;
+import { refreshBoxTokenIfNeeded, uploadFileToBox } from "../services/box";
+import type { Store } from "../schema";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+
+const mockDb = {} as unknown as DrizzleD1Database;
 
 function makeStore(overrides: Partial<Store> = {}): Store {
   return {
     id: 1,
     hash: "testhash",
-    access_token: "bc_token",
+    accessToken: "bc_token",
     scope: "test",
-    is_installed: 1,
-    enable_po_file_upload: 1,
-    require_po_number: 0,
-    require_po_file: 0,
-    po_form_message: "",
-    default_order_status_id: 7,
-    payment_method_override_selector: "radio-instore",
-    settings_script_uuid: null,
-    checkout_script_uuid: null,
-    confirm_script_uuid: null,
-    box_access_token: "box_access",
-    box_refresh_token: "box_refresh",
-    box_access_token_ttl_ms: 3600000,
-    box_acquired_at_ms: (Date.now() - 100000).toString(),
-    box_folder_id: "folder123",
-    created_at: "",
-    updated_at: "",
+    isInstalled: 1,
+    enablePoFileUpload: 1,
+    requirePoNumber: 0,
+    requirePoFile: 0,
+    poFormMessage: "",
+    defaultOrderStatusId: 7,
+    paymentMethodOverrideSelector: "radio-instore",
+    settingsScriptUuid: null,
+    checkoutScriptUuid: null,
+    confirmScriptUuid: null,
+    boxAccessToken: "box_access",
+    boxRefreshToken: "box_refresh",
+    boxAccessTokenTtlMs: 3600000,
+    boxAcquiredAtMs: (Date.now() - 100000).toString(),
+    boxFolderId: "folder123",
+    createdAt: "",
+    updatedAt: "",
     ...overrides,
   };
 }
@@ -48,8 +49,8 @@ describe("refreshBoxTokenIfNeeded", () => {
 
   it("returns existing token when not expired", async () => {
     const store = makeStore({
-      box_acquired_at_ms: Date.now().toString(),
-      box_access_token_ttl_ms: 3600000,
+      boxAcquiredAtMs: Date.now().toString(),
+      boxAccessTokenTtlMs: 3600000,
     });
 
     const token = await refreshBoxTokenIfNeeded(
@@ -65,8 +66,8 @@ describe("refreshBoxTokenIfNeeded", () => {
 
   it("refreshes token when expired", async () => {
     const store = makeStore({
-      box_acquired_at_ms: "1000",
-      box_access_token_ttl_ms: 1000,
+      boxAcquiredAtMs: "1000",
+      boxAccessTokenTtlMs: 1000,
     });
 
     mockFetch.mockResolvedValueOnce({
@@ -93,7 +94,7 @@ describe("refreshBoxTokenIfNeeded", () => {
   });
 
   it("throws when Box tokens not configured", async () => {
-    const store = makeStore({ box_access_token: null });
+    const store = makeStore({ boxAccessToken: null });
 
     await expect(
       refreshBoxTokenIfNeeded(mockDb, store, "box_client", "box_secret")

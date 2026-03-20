@@ -1,0 +1,27 @@
+{
+  "name": "purchase-orders",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "npm run build:injector && wrangler deploy",
+    "build:injector": "node injector/esbuild.config.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "wrangler d1 migrations apply purchase-orders",
+    "db:migrate:local": "wrangler d1 migrations apply purchase-orders --local",
+    "db:export": "./scripts/export-db.sh"
+  },
+  "dependencies": {
+    "bigrequest": "latest",
+    "hono": "^4.7.6"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.8.0",
+    "@cloudflare/workers-types": "^4.20250313.0",
+    "esbuild": "^0.25.1",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1",
+    "wrangler": "^4.6.0"
+  }
+}

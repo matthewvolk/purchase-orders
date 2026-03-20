@@ -1,0 +1,15 @@
+name = "purchase-orders"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "public"
+
+[vars]
+APP_URL = "http://localhost:8787"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "purchase-orders"
+database_id = "placeholder"

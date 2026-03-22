@@ -43,4 +43,8 @@ Secrets are loaded from `.dev.vars` (see `.dev.vars.example` pattern in `wrangle
 
 ## Deployment
 
-See [GO-LIVE.md](GO-LIVE.md) for the full production deployment checklist.
+```bash
+pnpm run deploy
+```
+
+Set production secrets via `wrangler secret put` and override `APP_URL` in the Cloudflare dashboard.

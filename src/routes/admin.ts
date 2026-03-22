@@ -42,9 +42,13 @@ app.get("/", async (c) => {
     accessToken: store.accessToken,
   });
 
+  const v2Headers = {
+    params: { header: { Accept: "application/json" } },
+  };
+
   const [orderStatusesRes, paymentMethodsRes] = await Promise.all([
-    (client.v2 as any).GET("/order_statuses"),
-    (client.v2 as any).GET("/payments/methods"),
+    (client.v2 as any).GET("/order_statuses", v2Headers),
+    (client.v2 as any).GET("/payments/methods", v2Headers),
   ]);
 
   const orderStatuses = (orderStatusesRes.data ??

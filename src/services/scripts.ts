@@ -4,10 +4,6 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Store } from "../db";
 import { updateScriptUuids } from "../db";
 
-interface ScriptResponse {
-  data: { uuid: string };
-}
-
 function buildSettingsScriptHtml(store: Store): string {
   const settings = {
     hash: store.hash,
@@ -98,17 +94,39 @@ function buildConfirmScriptHtml(appUrl: string): string {
 </script>`;
 }
 
-export async function installScripts(
-  db: DrizzleD1Database,
-  store: Store,
-  appUrl: string
-): Promise<void> {
+async function deleteAllScripts(store: Store): Promise<void> {
   const client = bigrequest.rest({
     storeHash: store.hash,
     accessToken: store.accessToken,
   });
 
-  const settingsRes = (await (client.v3 as any).POST("/content/scripts", {
+  const listRes = await (client.v3 as any).GET("/content/scripts");
+  const scripts = listRes?.data?.data;
+  if (!Array.isArray(scripts)) return;
+
+  for (const script of scripts) {
+    try {
+      await (client.v3 as any).DELETE(`/content/scripts/${script.uuid}`);
+    } catch {
+      // Script may already be deleted
+    }
+  }
+}
+
+export async function installScripts(
+  db: DrizzleD1Database,
+  store: Store,
+  appUrl: string
+): Promise<void> {
+  // Delete any existing scripts to avoid hitting the limit
+  await deleteAllScripts(store);
+
+  const client = bigrequest.rest({
+    storeHash: store.hash,
+    accessToken: store.accessToken,
+  });
+
+  const settingsRes = await (client.v3 as any).POST("/content/scripts", {
     body: {
       name: "PO Store Settings Script",
       description:
@@ -122,9 +140,9 @@ export async function installScripts(
       consent_category: "essential",
       enabled: true,
     },
-  })) as ScriptResponse;
+  });
 
-  const checkoutRes = (await (client.v3 as any).POST("/content/scripts", {
+  const checkoutRes = await (client.v3 as any).POST("/content/scripts", {
     body: {
       name: "PO Checkout Script",
       description:
@@ -138,9 +156,9 @@ export async function installScripts(
       consent_category: "essential",
       enabled: true,
     },
-  })) as ScriptResponse;
+  });
 
-  const confirmRes = (await (client.v3 as any).POST("/content/scripts", {
+  const confirmRes = await (client.v3 as any).POST("/content/scripts", {
     body: {
       name: "PO Order Confirmation Script",
       description:
@@ -154,12 +172,13 @@ export async function installScripts(
       consent_category: "essential",
       enabled: true,
     },
-  })) as ScriptResponse;
+  });
 
+  // openapi-fetch returns { data: { data: { uuid } }, error }
   await updateScriptUuids(db, store.hash, {
-    settingsScriptUuid: settingsRes.data.uuid,
-    checkoutScriptUuid: checkoutRes.data.uuid,
-    confirmScriptUuid: confirmRes.data.uuid,
+    settingsScriptUuid: settingsRes.data.data.uuid,
+    checkoutScriptUuid: checkoutRes.data.data.uuid,
+    confirmScriptUuid: confirmRes.data.data.uuid,
   });
 }
 
@@ -182,24 +201,7 @@ export async function removeScripts(
   db: DrizzleD1Database,
   store: Store
 ): Promise<void> {
-  const client = bigrequest.rest({
-    storeHash: store.hash,
-    accessToken: store.accessToken,
-  });
-
-  const uuids = [
-    store.settingsScriptUuid,
-    store.checkoutScriptUuid,
-    store.confirmScriptUuid,
-  ].filter(Boolean) as string[];
-
-  for (const uuid of uuids) {
-    try {
-      await (client.v3 as any).DELETE(`/content/scripts/${uuid}`);
-    } catch {
-      // Script may already be deleted
-    }
-  }
+  await deleteAllScripts(store);
 
   await updateScriptUuids(db, store.hash, {
     settingsScriptUuid: "",

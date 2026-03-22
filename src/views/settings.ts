@@ -118,7 +118,7 @@ export function renderSettingsPage(data: SettingsPageData): string {
     <div class="card">
       <h2 style="margin-top: 0;">Box.com Integration</h2>
       <div class="box-status">Status: ${boxConnectedStatus}</div>
-      <a href="${boxOAuthUrl}" class="btn-secondary" style="margin-bottom: 14px;">Connect Box.com</a>
+      <a href="${boxOAuthUrl}" target="_blank" class="btn-secondary" style="margin-bottom: 14px;">Connect Box.com</a>
       <label style="margin-top: 14px;">
         <span>Box Folder ID</span>
         <input type="text" name="box_folder_id" value="${escapeHtml(store.boxFolderId || "")}" />

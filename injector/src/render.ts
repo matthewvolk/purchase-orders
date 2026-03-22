@@ -11,6 +11,8 @@ import {
 } from "./finders";
 import { mountPoForm, unmountPoForm } from "./form";
 
+let formMounted = false;
+
 function buildPoRoot(): HTMLElement {
   const el = document.createElement("div");
   el.classList.add(BC_PYMNT_METHOD_BODY_STYLE_CLASS.replace(".", ""));
@@ -40,9 +42,11 @@ function togglePoForm(e: Event) {
 }
 
 function renderPoForm() {
+  if (formMounted) return;
   const foundRoot = findPoRoot();
   if (!foundRoot) return;
   mountPoForm(poRoot);
+  formMounted = true;
 
   const formNode = findCheckoutFormNode();
   if (formNode) {
@@ -51,7 +55,9 @@ function renderPoForm() {
 }
 
 function unrenderPoForm() {
+  if (!formMounted) return;
   unmountPoForm(poRoot);
+  formMounted = false;
 
   const formNode = findCheckoutFormNode();
   if (formNode) {
@@ -72,6 +78,8 @@ export function attemptRender(): boolean {
   }
 
   if (hijackedNode) {
+    // Use { once: false } — but remove first to avoid duplicates
+    hijackedNode.removeEventListener("click", renderPoForm);
     hijackedNode.addEventListener("click", renderPoForm);
   }
 

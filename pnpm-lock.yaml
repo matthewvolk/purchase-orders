@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       bigrequest:
-        specifier: latest
-        version: 0.0.70
+        specifier: ^0.0.72
+        version: 0.0.72
       drizzle-orm:
         specifier: ^0.45.1
         version: 0.45.1(@cloudflare/workers-types@4.20260317.1)
@@ -1397,8 +1397,8 @@ packages:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
 
-  bigrequest@0.0.70:
-    resolution: {integrity: sha512-gR70SvDP9m2rd1ROo9mwDBmaHAfXBpsWhPAZk9hOQOcTvd4px0HPhNAclyDaTIaMV1V57nNQNFIxNhbTBlNYpA==}
+  bigrequest@0.0.72:
+    resolution: {integrity: sha512-4f9plppFQdXpNcLwC1aRNf0dJ0yyjReoocN0Lg9Xhb5+bhRxVfw+Ga8tlYmN3O4zzpNk1Ih9+xT3alNTGPmyvg==}
     engines: {node: '>=18'}
 
   birpc@0.2.14:
@@ -1676,11 +1676,11 @@ packages:
   ohash@2.0.11:
     resolution: {integrity: sha512-RdR9FQrFwNBNXAr4GixM8YaRZRJ5PUWbKYbE5eOsrwAjJW0q2REGcf79oYPsLyskQCZG1PLN+S/K1V00joZAoQ==}
 
-  openapi-fetch@0.8.2:
-    resolution: {integrity: sha512-4g+NLK8FmQ51RW6zLcCBOVy/lwYmFJiiT+ckYZxJWxUxH4XFhsNcX2eeqVMfVOi+mDNFja6qDXIZAz2c5J/RVw==}
+  openapi-fetch@0.17.0:
+    resolution: {integrity: sha512-PsbZR1wAPcG91eEthKhN+Zn92FMHxv+/faECIwjXdxfTODGSGegYv0sc1Olz+HYPvKOuoXfp+0pA2XVt2cI0Ig==}
 
-  openapi-typescript-helpers@0.0.5:
-    resolution: {integrity: sha512-MRffg93t0hgGZbYTxg60hkRIK2sRuEOHEtCUgMuLgbCC33TMQ68AmxskzUlauzZYD47+ENeGV/ElI7qnWqrAxA==}
+  openapi-typescript-helpers@0.1.0:
+    resolution: {integrity: sha512-OKTGPthhivLw/fHz6c3OPtg72vi86qaMlqbJuVJ23qOvQ+53uw1n7HdmkJFibloF7QEjDrDkzJiOJuockM/ljw==}
 
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
@@ -2742,10 +2742,10 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  bigrequest@0.0.70:
+  bigrequest@0.0.72:
     dependencies:
       jose: 5.10.0
-      openapi-fetch: 0.8.2
+      openapi-fetch: 0.17.0
       zod: 3.25.76
 
   birpc@0.2.14: {}
@@ -3030,11 +3030,11 @@ snapshots:
 
   ohash@2.0.11: {}
 
-  openapi-fetch@0.8.2:
+  openapi-fetch@0.17.0:
     dependencies:
-      openapi-typescript-helpers: 0.0.5
+      openapi-typescript-helpers: 0.1.0
 
-  openapi-typescript-helpers@0.0.5: {}
+  openapi-typescript-helpers@0.1.0: {}
 
   path-to-regexp@6.3.0: {}
 

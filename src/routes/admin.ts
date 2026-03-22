@@ -47,14 +47,12 @@ app.get("/", async (c) => {
   };
 
   const [orderStatusesRes, paymentMethodsRes] = await Promise.all([
-    (client.v2 as any).GET("/order_statuses", v2Headers),
-    (client.v2 as any).GET("/payments/methods", v2Headers),
+    client.v2["/order_statuses"].GET(v2Headers),
+    client.v2["/payments/methods"].GET(v2Headers),
   ]);
 
-  const orderStatuses = (orderStatusesRes.data ??
-    orderStatusesRes) as OrderStatus[];
-  const allPaymentMethods = (paymentMethodsRes.data ??
-    paymentMethodsRes) as PaymentMethod[];
+  const orderStatuses = (orderStatusesRes.data ?? []) as OrderStatus[];
+  const allPaymentMethods = (paymentMethodsRes.data ?? []) as PaymentMethod[];
 
   const offlineCodes = [
     "bankdeposit",

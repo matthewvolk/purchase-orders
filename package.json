@@ -14,7 +14,7 @@
     "db:export": "./scripts/export-db.sh"
   },
   "dependencies": {
-    "bigrequest": "latest",
+    "bigrequest": "^0.0.72",
     "drizzle-orm": "^0.45.1",
     "hono": "^4.7.6"
   },

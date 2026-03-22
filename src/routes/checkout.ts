@@ -72,9 +72,10 @@ app.post("/", async (c) => {
     accessToken: store.accessToken,
   });
 
-  await (client.v2 as any).PUT(`/orders/${orderId}`, {
+  await client.v2["/orders/{order_id}"].PUT({
     params: {
       header: { Accept: "application/json", "Content-Type": "application/json" },
+      path: { order_id: parseInt(orderId) },
     },
     body: {
       staff_notes: staffNotes,

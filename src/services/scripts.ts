@@ -100,13 +100,21 @@ async function deleteAllScripts(store: Store): Promise<void> {
     accessToken: store.accessToken,
   });
 
-  const listRes = await (client.v3 as any).GET("/content/scripts");
+  const listRes = await client.v3["/content/scripts"].GET({
+    params: { header: { Accept: "application/json" } },
+  });
   const scripts = listRes?.data?.data;
   if (!Array.isArray(scripts)) return;
 
   for (const script of scripts) {
+    if (!script.uuid) continue;
     try {
-      await (client.v3 as any).DELETE(`/content/scripts/${script.uuid}`);
+      await client.v3["/content/scripts/{uuid}"].DELETE({
+        params: {
+          header: { Accept: "application/json" },
+          path: { uuid: script.uuid },
+        },
+      });
     } catch {
       // Script may already be deleted
     }
@@ -126,7 +134,10 @@ export async function installScripts(
     accessToken: store.accessToken,
   });
 
-  const settingsRes = await (client.v3 as any).POST("/content/scripts", {
+  const settingsRes = await client.v3["/content/scripts"].POST({
+    params: {
+      header: { Accept: "application/json", "Content-Type": "application/json" },
+    },
     body: {
       name: "PO Store Settings Script",
       description:
@@ -142,7 +153,10 @@ export async function installScripts(
     },
   });
 
-  const checkoutRes = await (client.v3 as any).POST("/content/scripts", {
+  const checkoutRes = await client.v3["/content/scripts"].POST({
+    params: {
+      header: { Accept: "application/json", "Content-Type": "application/json" },
+    },
     body: {
       name: "PO Checkout Script",
       description:
@@ -158,7 +172,10 @@ export async function installScripts(
     },
   });
 
-  const confirmRes = await (client.v3 as any).POST("/content/scripts", {
+  const confirmRes = await client.v3["/content/scripts"].POST({
+    params: {
+      header: { Accept: "application/json", "Content-Type": "application/json" },
+    },
     body: {
       name: "PO Order Confirmation Script",
       description:
@@ -176,9 +193,9 @@ export async function installScripts(
 
   // openapi-fetch returns { data: { data: { uuid } }, error }
   await updateScriptUuids(db, store.hash, {
-    settingsScriptUuid: settingsRes.data.data.uuid,
-    checkoutScriptUuid: checkoutRes.data.data.uuid,
-    confirmScriptUuid: confirmRes.data.data.uuid,
+    settingsScriptUuid: settingsRes.data?.data?.uuid ?? "",
+    checkoutScriptUuid: checkoutRes.data?.data?.uuid ?? "",
+    confirmScriptUuid: confirmRes.data?.data?.uuid ?? "",
   });
 }
 
@@ -190,7 +207,11 @@ export async function updateSettingsScript(store: Store): Promise<void> {
     accessToken: store.accessToken,
   });
 
-  await (client.v3 as any).PUT(`/content/scripts/${store.settingsScriptUuid}`, {
+  await client.v3["/content/scripts/{uuid}"].PUT({
+    params: {
+      header: { Accept: "application/json", "Content-Type": "application/json" },
+      path: { uuid: store.settingsScriptUuid },
+    },
     body: {
       html: buildSettingsScriptHtml(store),
     },

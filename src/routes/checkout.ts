@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/cloudflare";
 import bigrequest from "bigrequest";
 import { Hono } from "hono";
 
@@ -62,7 +63,10 @@ app.post("/", async (c) => {
         `[checkout] Box upload failed for order ${orderId}:`,
         err instanceof Error ? err.message : err
       );
-      // Graceful degradation — continue without file link
+      Sentry.captureException(err, {
+        tags: { route: "checkout", operation: "box_upload" },
+        extra: { orderId, storeHash },
+      });
     }
   }
 

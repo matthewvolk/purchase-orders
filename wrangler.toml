@@ -2,6 +2,7 @@ name = "purchase-orders"
 main = "src/index.ts"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
+upload_source_maps = true
 
 [assets]
 directory = "public"
@@ -13,3 +14,6 @@ APP_URL = "http://localhost:8787"
 binding = "DB"
 database_name = "purchase-orders"
 database_id = "placeholder"
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"

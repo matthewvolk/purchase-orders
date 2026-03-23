@@ -2,6 +2,7 @@
   "name": "purchase-orders",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.29.1",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "npm run build:injector && wrangler deploy",

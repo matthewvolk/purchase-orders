@@ -13,7 +13,7 @@ APP_URL = "http://localhost:8787"
 [[d1_databases]]
 binding = "DB"
 database_name = "purchase-orders"
-database_id = "placeholder"
+database_id = "03905169-e385-4ca8-8cbe-0e2ba4a8bdc3"
 
 [version_metadata]
 binding = "CF_VERSION_METADATA"

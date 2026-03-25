@@ -8,6 +8,7 @@ export interface POData {
   poNumber: string;
   file: Blob | null;
   fileName: string;
+  poProvidedLater?: boolean;
 }
 
 function openDB(): Promise<IDBDatabase> {

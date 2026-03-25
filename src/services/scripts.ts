@@ -70,6 +70,7 @@ function buildConfirmScriptHtml(appUrl: string): string {
   formData.append("storeHash", data.storeHash);
   if (data.poNumber) formData.append("poNumber", data.poNumber);
   if (data.file) formData.append("poFile", data.file, data.fileName);
+  if (data.poProvidedLater) formData.append("poProvidedLater", "true");
 
   try {
     var res = await fetch("${appUrl}/checkout", {

@@ -18,6 +18,7 @@ app.post("/", async (c) => {
   const storeHash = formData.get("storeHash") as string | null;
   const poNumber = formData.get("poNumber") as string | null;
   const poFile = formData.get("poFile") as File | null;
+  const poProvidedLater = formData.get("poProvidedLater") === "true";
 
   if (!orderId || !storeHash) {
     return c.json({ error: "Missing orderId or storeHash" }, 400);
@@ -29,7 +30,9 @@ app.post("/", async (c) => {
   }
 
   let staffNotes = "";
-  if (poNumber) {
+  if (poProvidedLater) {
+    staffNotes = "PO Status: Will be provided later\n\n";
+  } else if (poNumber) {
     staffNotes = `PO Number: ${poNumber}\n\n`;
   }
 

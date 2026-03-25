@@ -84,7 +84,7 @@ for (const store of stores) {
 
   console.log(`Migrating store: ${store.hash}`);
   execSync(
-    `wrangler d1 execute purchase-orders --command="${sql.replace(/\n/g, " ")}"`,
+    `wrangler d1 execute purchase-orders --remote --command="${sql.replace(/\n/g, " ")}"`,
     { stdio: "inherit" }
   );
 }
